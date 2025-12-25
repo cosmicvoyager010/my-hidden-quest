@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Quest</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        body { background-color: #121212; color: #00FF00; font-family: monospace; text-align: center; }
+        #game-box { border: 2px solid #333; padding: 20px; margin: 20px; border-radius: 15px; }
+        .btn { background: #00FF00; color: black; padding: 15px; border: none; border-radius: 5px; font-weight: bold; }
+        #monster { font-size: 50px; height: 60px; }
+    </style>
+</head>
+<body>
+    <h1>DRAGON WALK</h1>
+    <div id="game-box">
+        <div id="monster">🌲</div>
+        <p>Steps: <span id="step-count">0</span></p>
+        <p id="msg">Keep walking...</p>
+    </div>
+    <button class="btn" onclick="requestAccess()">START SENSORS</button>
+
+    <script>
+        let steps = 0;
+        function requestAccess() {
+            // Needed for iPhone privacy
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(state => {
+                    if (state === 'granted') {
+                        window.addEventListener('devicemotion', handleMotion);
+                        document.getElementById('msg').innerText = "Sensors Active! Start Walking.";
+                    }
+                });
+            }
+        }
+
+        function handleMotion(event) {
+            let accel = event.accelerationIncludingGravity;
+            // Very simple shake detection to count a "step"
+            if (Math.abs(accel.x) > 12 || Math.abs(accel.y) > 12) {
+                steps++;
+                document.getElementById('step-count').innerText = steps;
+                if (steps % 30 === 0) {
+                    document.getElementById('monster').innerText = "🐉";
+                    document.getElementById('msg').innerText = "MONSTER APPEARED!";
+                    if (navigator.vibrate) navigator.vibrate(200);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
